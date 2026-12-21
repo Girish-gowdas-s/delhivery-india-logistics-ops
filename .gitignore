@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Data & Secrets
+*.csv
+.env
+*service-account*.json
