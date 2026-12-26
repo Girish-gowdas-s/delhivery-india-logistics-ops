@@ -1,0 +1,178 @@
+{
+  "project": "delhivery-india-logistics-ops",
+  "model_used": "gemini-3.5-flash-lite",
+  "global_context": {
+    "total_od_legs": 26223,
+    "unique_trips": 14787,
+    "date_range": "2018-09-12 to 2018-10-03",
+    "snapshot_days": 22,
+    "osrm_underprediction_pct": 98.26,
+    "negative_dwell_anomalies": 0
+  },
+  "grounding_audit": [
+    {
+      "segment_id": "corridor_interstate_top5",
+      "status": "PASS",
+      "unmatched_numbers": []
+    },
+    {
+      "segment_id": "corridor_intrastate_top5",
+      "status": "PASS",
+      "unmatched_numbers": []
+    },
+    {
+      "segment_id": "dest_hub_dwell_top5",
+      "status": "PASS",
+      "unmatched_numbers": []
+    },
+    {
+      "segment_id": "osrm_calibration_buckets",
+      "status": "PASS",
+      "unmatched_numbers": []
+    },
+    {
+      "segment_id": "peak_dispatch_timing",
+      "status": "PASS",
+      "unmatched_numbers": []
+    }
+  ],
+  "ops_briefs": [
+    {
+      "segment_id": "corridor_interstate_top5",
+      "segment_type": "interstate_corridor",
+      "headline": "Top interstate corridors exhibit large baseline gaps against theoretical OSRM routing, led by Haryana to Karnataka with 1488.9 excess delay hours.",
+      "severity": "high",
+      "cited_metrics": [
+        "66 od_legs",
+        "1689.8 avg_dist_km",
+        "1353.5 avg_delay_min",
+        "100.0 underpredict_pct",
+        "1488.9 total_excess_delay_hrs"
+      ],
+      "likely_operational_drivers": [
+        "Interstate border checkpost documentation delays possibly inflating transit times",
+        "Long-haul driver rest stops and highway congestion worth investigating",
+        "Intermittent GPS ping drops across long-distance routes possibly distorting transit measures"
+      ],
+      "recommended_actions": [
+        "Investigate primary toll and state border bottlenecks along the Haryana to Karnataka corridor",
+        "Analyze route compliance and historical transit anomalies for top-delay state pairs"
+      ],
+      "data_limitations": [
+        "Analysis is constrained to a 22-day snapshot from 2018",
+        "OSRM variance reflects a theoretical open-source routing baseline rather than customer SLA breaches",
+        "Certain corridors exhibit low od_legs counts which may cause small-sample distortions"
+      ],
+      "confidence_level": "medium"
+    },
+    {
+      "segment_id": "corridor_intrastate_top5",
+      "segment_type": "intrastate_corridor",
+      "headline": "Top five intrastate corridors show substantial variance against OSRM baselines, led by Maharashtra with 4467.2 excess delay hours across 3255 od_legs.",
+      "severity": "high",
+      "cited_metrics": [
+        "3255 od_legs",
+        "48.4 avg_dist_km",
+        "82.3 avg_delay_min",
+        "4467.2 total_excess_delay_hrs",
+        "99.6 underpredict_pct"
+      ],
+      "likely_operational_drivers": [
+        "Intrastate transit bottlenecks possibly caused by urban congestion and intra-city delivery constraints in key hubs like Mumbai and Pune.",
+        "Potential terminal dwell and loading delays at origin points that accumulate into high median and p90 delay minutes over short distances."
+      ],
+      "recommended_actions": [
+        "Investigate specific terminal turnaround times and dispatch procedures within high-delay intrastate corridors such as Maharashtra and Bihar.",
+        "Calibrate internal routing and planning models to better account for local intrastate road conditions rather than relying solely on theoretical OSRM baselines."
+      ],
+      "data_limitations": [
+        "The dataset is restricted to a 22-day snapshot from 2018-09-12 to 2018-10-03, which may not reflect long-term seasonal patterns.",
+        "Deviations compared against OSRM ETA do not indicate customer SLA breaches since OSRM is merely a theoretical open-source routing baseline.",
+        "OD-leg dwell proxies and missing explicit timezones limit the precision of absolute transit time analysis."
+      ],
+      "confidence_level": "medium"
+    },
+    {
+      "segment_id": "dest_hub_dwell_top5",
+      "segment_type": "destination_hub",
+      "headline": "Top destination hubs exhibit severe dwell times ranging from 298.2 to 476.9 average minutes, heavily consuming operational processing windows.",
+      "severity": "high",
+      "cited_metrics": [
+        "total_od_legs: 26223",
+        "unique_trips: 14787",
+        "avg_dwell_min: 476.9",
+        "median_dwell_min: 448.5",
+        "p90_dwell_min: 694.4",
+        "dwell_share_of_window_pct: 73.1"
+      ],
+      "likely_operational_drivers": [
+        "Hub congestion and delayed unloading protocols at regional facilities possibly driving up dwell shares.",
+        "Potential labor shortages or shift handover delays during peak arrival windows worth investigating."
+      ],
+      "recommended_actions": [
+        "Conduct on-site audits at Warangal, Kollam, and Rudrapur hubs to evaluate yard management and unloading bottlenecks.",
+        "Analyze incoming vehicle bunching patterns against staffing rosters to smooth out operational surges."
+      ],
+      "data_limitations": [
+        "Analysis relies on a 22-day 2018 snapshot which may not reflect current network performance.",
+        "Low leg counts across these top hubs (ranging from 32 to 49 total legs) introduce potential small-sample distortions.",
+        "Dwell metric uses an OD-leg proxy (start_scan_to_end_scan minus actual_time_min) and lacks explicit gate-in/gate-out scans."
+      ],
+      "confidence_level": "medium"
+    },
+    {
+      "segment_id": "osrm_calibration_buckets",
+      "segment_type": "osrm_calibration",
+      "headline": "OSRM baseline systematically underpredicts transit times across all distance and route buckets, with global underprediction at 98.26%.",
+      "severity": "high",
+      "cited_metrics": [
+        "26223 total_od_legs",
+        "98.26 osrm_underprediction_pct",
+        "12424 od_legs for Carting",
+        "13799 od_legs for FTL",
+        "18 od_legs for Carting 150-300 km"
+      ],
+      "likely_operational_drivers": [
+        "Theoretical OSRM baseline models may not fully account for urban congestion and en-route delays in Indian transport corridors.",
+        "Terminal handling and loading dwell times might be compounding the time discrepancy against theoretical routing models."
+      ],
+      "recommended_actions": [
+        "Re-calibrate baseline transit models to incorporate localized dwell and speed assumptions instead of relying strictly on OSRM.",
+        "Investigate high-variance buckets such as the Carting 150-300 km range separately to address potential small-sample distortions."
+      ],
+      "data_limitations": [
+        "The dataset represents a limited 22-day snapshot from 2018.",
+        "Gaps vs. OSRM ETA do not represent customer SLA breaches since OSRM is a theoretical open-source routing baseline.",
+        "Small-sample distortions are present in low od_legs buckets such as the 18 legs in the 150-300 km Carting category."
+      ],
+      "confidence_level": "high"
+    },
+    {
+      "segment_id": "peak_dispatch_timing",
+      "segment_type": "peak_dispatch_wave",
+      "headline": "Peak FTL dispatches occur heavily during late Wednesday and Friday evening hours with median delays ranging between 46.0 and 56.0 minutes.",
+      "severity": "medium",
+      "cited_metrics": [
+        "total_od_legs: 26223",
+        "unique_trips: 14787",
+        "osrm_underprediction_pct: 98.26",
+        "Wednesday 20:00 FTL od_legs: 282",
+        "Wednesday 20:00 FTL median_delay_min: 49.0"
+      ],
+      "likely_operational_drivers": [
+        "Evening dock congestion possibly driven by concurrent shift changes and vehicle reporting surges.",
+        "Gate-in bottlenecks during peak night wave hours potentially contributing to truck queueing."
+      ],
+      "recommended_actions": [
+        "Stagger carrier gate-in time slots around Wednesday and Friday evening peaks to level out dock activity.",
+        "Investigate the root causes of high median delay outliers in low-volume daytime slots like Thursday 10:00 FTL."
+      ],
+      "data_limitations": [
+        "Analysis is based on a limited 22-day 2018 snapshot.",
+        "Gaps vs OSRM ETA do not represent customer SLA breaches since OSRM is a theoretical routing baseline.",
+        "Missing timezones in raw CSV data and low od_legs in quiet slots introduce sample distortion risks."
+      ],
+      "confidence_level": "medium"
+    }
+  ]
+}
